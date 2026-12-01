@@ -955,6 +955,10 @@ export interface Database {
         };
         Returns: undefined;
       };
+      admin_email_confirmations: {
+        Args: Record<string, never>;
+        Returns: { user_id: string; email_confirmed_at: string | null }[];
+      };
       request_job_revision: {
         Args: {
           p_job_id: string;

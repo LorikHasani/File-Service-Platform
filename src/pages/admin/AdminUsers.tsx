@@ -12,12 +12,19 @@ export const AdminUsersPage: React.FC = () => {
   const { users, loading, addCredits } = useAllUsers();
   const [search, setSearch] = useState('');
   const [toolFilter, setToolFilter] = useState<'all' | 'master' | 'slave'>('all');
+  const [showUnconfirmed, setShowUnconfirmed] = useState(false);
   const [creditModal, setCreditModal] = useState<{ userId: string; name: string } | null>(null);
   const [creditAmount, setCreditAmount] = useState('');
   const [creditDescription, setCreditDescription] = useState('');
   const [processing, setProcessing] = useState(false);
 
-  const filteredUsers = users.filter((user) => {
+  // Unconfirmed sign-ups are kept out of the main list and shown on their own tab.
+  // When status is unknown (null) the user stays in the main list.
+  const unconfirmedUsers = users.filter((u) => u.email_confirmed === false);
+  const confirmedUsers = users.filter((u) => u.email_confirmed !== false);
+  const listUsers = showUnconfirmed ? unconfirmedUsers : confirmedUsers;
+
+  const filteredUsers = listUsers.filter((user) => {
     const matchesSearch = search === '' ||
       user.email.toLowerCase().includes(search.toLowerCase()) ||
       user.contact_name.toLowerCase().includes(search.toLowerCase()) ||
@@ -71,16 +78,16 @@ export const AdminUsersPage: React.FC = () => {
     );
   }
 
-  const totalCredits = users.reduce((sum, u) => sum + (u.credit_balance || 0), 0);
-  const clientCount = users.filter(u => u.role === 'client').length;
-  const adminCount = users.filter(u => u.role !== 'client').length;
+  const totalCredits = confirmedUsers.reduce((sum, u) => sum + (u.credit_balance || 0), 0);
+  const clientCount = confirmedUsers.filter(u => u.role === 'client').length;
+  const adminCount = confirmedUsers.filter(u => u.role !== 'client').length;
 
   return (
     <Layout title="Users">
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         <Card className="text-center">
-          <p className="text-2xl font-bold">{users.length}</p>
+          <p className="text-2xl font-bold">{confirmedUsers.length}</p>
           <p className="text-sm text-zinc-500">Total Users</p>
         </Card>
         <Card className="text-center">
@@ -105,6 +112,27 @@ export const AdminUsersPage: React.FC = () => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        <div className="flex gap-2">
+          {([false, true] as const).map((unconfirmed) => (
+            <button
+              key={String(unconfirmed)}
+              onClick={() => { setShowUnconfirmed(unconfirmed); setPage(1); }}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                showUnconfirmed === unconfirmed
+                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+              }`}
+            >
+              {unconfirmed ? `Unconfirmed email (${unconfirmedUsers.length})` : `Confirmed (${confirmedUsers.length})`}
+            </button>
+          ))}
+        </div>
+        {showUnconfirmed && (
+          <p className="text-sm text-zinc-500">
+            These people signed up but never clicked the confirmation link, so they cannot sign in.
+            Open one to delete the account if you don't need it.
+          </p>
+        )}
         <div className="flex gap-2">
           {(['all', 'master', 'slave'] as const).map((t) => (
             <button
@@ -170,6 +198,11 @@ export const AdminUsersPage: React.FC = () => {
                       {user.role === 'client' && user.suspended_at && (
                         <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">
                           Suspended
+                        </span>
+                      )}
+                      {user.email_confirmed === false && (
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                          Email not confirmed
                         </span>
                       )}
                     </div>

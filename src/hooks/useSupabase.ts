@@ -666,8 +666,11 @@ export function useAllJobsWithServices() {
   return { jobs, loading };
 }
 
+// email_confirmed is null when the status could not be read (migration 029 not run).
+export type AdminUser = Profile & { email_confirmed: boolean | null };
+
 export function useAllUsers() {
-  const [users, setUsers] = useState<Profile[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const isAdmin = useAuthStore((s) => s.isAdmin);
   const refreshKey = useAuthStore((s) => s.refreshKey);
@@ -676,12 +679,28 @@ export function useAllUsers() {
     if (!isAdmin) return;
 
     try {
-      const { data } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const [profilesRes, confirmRes] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('*')
+          .order('created_at', { ascending: false }),
+        supabase.rpc('admin_email_confirmations'),
+      ]);
 
-      setUsers(data || []);
+      if (confirmRes.error) {
+        console.warn('Could not read email confirmation status:', confirmRes.error.message);
+      }
+      const confirmed = new Map<string, boolean>();
+      for (const row of (confirmRes.data as { user_id: string; email_confirmed_at: string | null }[] | null) || []) {
+        confirmed.set(row.user_id, !!row.email_confirmed_at);
+      }
+
+      setUsers(
+        (profilesRes.data || []).map((p) => ({
+          ...p,
+          email_confirmed: confirmRes.error ? null : (confirmed.get(p.id) ?? null),
+        })),
+      );
     } catch (err) {
       console.error('Error fetching users:', err);
     } finally {
