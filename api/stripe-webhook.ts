@@ -146,8 +146,14 @@ async function sendCreditPurchaseEmails(
   </table>
 </body></html>`;
 
-  await sendEmail(client.email, `Top-up confirmed — €${credits.toFixed(2)} added to your balance — ${BRAND_NAME}`, clientHtml);
-  console.log(`Credit purchase email sent to ${client.email}`);
+  // Each email is sent on its own: a failure sending to the client must not
+  // stop the admin from hearing about the purchase, and vice versa.
+  try {
+    await sendEmail(client.email, `Top-up confirmed — €${credits.toFixed(2)} added to your balance — ${BRAND_NAME}`, clientHtml);
+    console.log(`Credit purchase email sent to ${client.email}`);
+  } catch (err: any) {
+    console.error(`Failed to send credit purchase email to ${client.email}:`, err?.message || err);
+  }
 
   // ─── Email to Admin ───
   if (ADMIN_EMAIL) {
@@ -176,8 +182,14 @@ async function sendCreditPurchaseEmails(
   </table>
 </body></html>`;
 
-    await sendEmail(ADMIN_EMAIL, `Balance top-up — ${client.contact_name} added €${credits.toFixed(2)} — ${BRAND_NAME}`, adminHtml);
-    console.log(`Credit purchase admin email sent to ${ADMIN_EMAIL}`);
+    try {
+      await sendEmail(ADMIN_EMAIL, `Balance top-up — ${client.contact_name} added €${credits.toFixed(2)} — ${BRAND_NAME}`, adminHtml);
+      console.log(`Credit purchase admin email sent to ${ADMIN_EMAIL}`);
+    } catch (err: any) {
+      console.error(`Failed to send credit purchase admin email to ${ADMIN_EMAIL}:`, err?.message || err);
+    }
+  } else {
+    console.warn('ADMIN_EMAIL is not set: no admin email for this credit purchase');
   }
 }
 
