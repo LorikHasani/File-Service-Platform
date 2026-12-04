@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
+import { sendTopupAdminEmail } from './_topup-admin-email';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -85,6 +86,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     console.log(`[verify-session] Added ${credits} credits to user ${userId}. Balance: ${row.new_balance}`);
+
+    // This path added the balance, so it notifies the admin (the webhook
+    // will see 'already_processed' and skip it).
+    await sendTopupAdminEmail(supabase, userId, credits, packageName, (session.amount_total || 0) / 100);
 
     return res.status(200).json({
       status: 'credits_added',
