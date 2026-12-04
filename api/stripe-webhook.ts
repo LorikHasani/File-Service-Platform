@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
+import { sendTopupAdminEmail } from './_topup-admin-email';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -34,7 +35,7 @@ async function addCreditsToUser(
   credits: number,
   packageName: string,
   sessionId: string
-): Promise<number> {
+): Promise<{ status: string; balance: number }> {
   const { data: result, error } = await supabase.rpc('add_stripe_credits', {
     p_user_id: userId,
     p_credits: credits,
@@ -53,16 +54,15 @@ async function addCreditsToUser(
 
   if (row.status === 'already_processed') {
     console.log(`Session ${sessionId} already credited by /api/verify-session`);
-    return Number(row.new_balance);
+    return { status: row.status, balance: Number(row.new_balance) };
   }
 
   console.log(`Added ${credits} credits to user ${userId}. Balance: ${row.new_balance}`);
-  return Number(row.new_balance);
+  return { status: row.status, balance: Number(row.new_balance) };
 }
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY!;
 const BRAND_NAME = 'ChipTuneFiles';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || '';
 const SITE_URL = process.env.SITE_URL || 'https://chiptunefiles.com';
 const FROM_EMAIL = process.env.FROM_EMAIL || `${BRAND_NAME} <onboarding@resend.dev>`;
 const LOGO_URL = `${SITE_URL}/logo.png`;
@@ -146,8 +146,6 @@ async function sendCreditPurchaseEmails(
   </table>
 </body></html>`;
 
-  // Each email is sent on its own: a failure sending to the client must not
-  // stop the admin from hearing about the purchase, and vice versa.
   try {
     await sendEmail(client.email, `Top-up confirmed — €${credits.toFixed(2)} added to your balance — ${BRAND_NAME}`, clientHtml);
     console.log(`Credit purchase email sent to ${client.email}`);
@@ -155,42 +153,6 @@ async function sendCreditPurchaseEmails(
     console.error(`Failed to send credit purchase email to ${client.email}:`, err?.message || err);
   }
 
-  // ─── Email to Admin ───
-  if (ADMIN_EMAIL) {
-    const adminHtml = `
-<!DOCTYPE html><html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0;padding:0;background-color:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f0f0f0;padding:40px 20px;">
-    <tr><td align="center">
-      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
-        <tr><td style="background-color:#ffffff;border-radius:12px;padding:40px;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-          <h1 style="margin:0 0 24px;color:${accent};font-size:24px;font-weight:900;text-transform:uppercase;">NEW BALANCE TOP-UP</h1>
-          <p style="margin:0 0 24px;color:#333;font-size:15px;">A client has topped up their balance on <strong>${BRAND_NAME}</strong>.</p>
-          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;border:1px solid #eee;border-radius:8px;">
-            <tr style="background-color:#f9f9f9;"><td style="padding:12px 16px;font-weight:600;color:#666;font-size:13px;">CLIENT</td><td style="padding:12px 16px;color:#333;font-size:14px;">${client.contact_name} (${client.email})</td></tr>
-            <tr><td style="padding:12px 16px;font-weight:600;color:#666;font-size:13px;border-top:1px solid #eee;">PACKAGE</td><td style="padding:12px 16px;color:#333;font-size:14px;border-top:1px solid #eee;">${packageName}</td></tr>
-            <tr style="background-color:#f9f9f9;"><td style="padding:12px 16px;font-weight:600;color:#666;font-size:13px;border-top:1px solid #eee;">ADDED TO BALANCE</td><td style="padding:12px 16px;color:#22c55e;font-size:14px;font-weight:700;border-top:1px solid #eee;">+&euro;${credits.toFixed(2)}</td></tr>
-            <tr><td style="padding:12px 16px;font-weight:600;color:#666;font-size:13px;border-top:1px solid #eee;">AMOUNT PAID</td><td style="padding:12px 16px;color:#333;font-size:14px;font-weight:700;border-top:1px solid #eee;">&euro;${amountPaid.toFixed(2)}</td></tr>
-          </table>
-          <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="left" style="padding:8px 0 0;">
-            <a href="${SITE_URL}/admin/users" style="display:inline-block;background-color:${accent};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 32px;border-radius:8px;">&rarr; Log in to portal</a>
-          </td></tr></table>
-          ${emailFooter()}
-      </table>
-    </td></tr>
-  </table>
-</body></html>`;
-
-    try {
-      await sendEmail(ADMIN_EMAIL, `Balance top-up — ${client.contact_name} added €${credits.toFixed(2)} — ${BRAND_NAME}`, adminHtml);
-      console.log(`Credit purchase admin email sent to ${ADMIN_EMAIL}`);
-    } catch (err: any) {
-      console.error(`Failed to send credit purchase admin email to ${ADMIN_EMAIL}:`, err?.message || err);
-    }
-  } else {
-    console.warn('ADMIN_EMAIL is not set: no admin email for this credit purchase');
-  }
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -228,15 +190,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(400).json({ error: 'Missing metadata' });
       }
 
-      const balanceAfter = await addCreditsToUser(userId, credits, packageName, session.id);
+      const { status, balance: balanceAfter } = await addCreditsToUser(userId, credits, packageName, session.id);
+      const amountPaid = (session.amount_total || 0) / 100;
 
-      // The webhook is the only place the purchase emails are sent, so send
-      // them even when /api/verify-session won the race and granted the
-      // credits. Awaited: a serverless function can be frozen as soon as the
-      // response is sent, which silently dropped fire-and-forget emails. A
-      // failed email must not fail the webhook (Stripe would retry it).
+      // Admin notification: sent by whichever path added the balance.
+      if (status === 'credits_added') {
+        await sendTopupAdminEmail(supabase, userId, credits, packageName, amountPaid);
+      }
+
+      // The client's confirmation is sent only here, even when
+      // /api/verify-session added the balance first. A failed email must not
+      // fail the webhook (Stripe would retry it).
       try {
-        const amountPaid = (session.amount_total || 0) / 100;
         await sendCreditPurchaseEmails(userId, credits, packageName, amountPaid, balanceAfter);
       } catch (err: any) {
         console.error('Failed to send credit purchase emails:', err?.message || err);
