@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
-import { sendTopupAdminEmail } from './_topup-admin-email';
+import { sendTopupAdminEmail } from './_topup-admin-email.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
