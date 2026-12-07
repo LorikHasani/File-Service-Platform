@@ -11,8 +11,6 @@ const supabase = createClient(
 
 // Price per credit for custom amounts (€1 = 1 credit)
 const CUSTOM_PRICE_PER_CREDIT = 1.0;
-const MIN_CUSTOM_CREDITS = 10;
-const MAX_CUSTOM_CREDITS = 10000;
 
 const SITE_URL = process.env.SITE_URL || 'https://chiptunefiles.com';
 
@@ -68,9 +66,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // ─── Custom amount purchase ───
       const amount = Number(customCredits);
 
-      if (!Number.isFinite(amount) || amount < MIN_CUSTOM_CREDITS || amount > MAX_CUSTOM_CREDITS) {
+      // No min/max: any whole amount of at least 1 credit (Stripe itself
+      // still rejects charges above its own per-payment limit).
+      if (!Number.isFinite(amount) || Math.floor(amount) < 1) {
         return res.status(400).json({
-          error: `Custom amount must be between ${MIN_CUSTOM_CREDITS} and ${MAX_CUSTOM_CREDITS} credits`,
+          error: 'Custom amount must be at least 1 credit',
         });
       }
 

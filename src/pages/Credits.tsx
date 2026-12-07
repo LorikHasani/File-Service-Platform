@@ -10,8 +10,6 @@ import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 
 const PRICE_PER_CREDIT = 1.0; // €1 = 1 credit for custom amounts
-const MIN_CUSTOM = 10;
-const MAX_CUSTOM = 10000;
 
 export const CreditsPage: React.FC = () => {
   const profile = useAuthStore((s) => s.profile);
@@ -113,8 +111,8 @@ export const CreditsPage: React.FC = () => {
 
   const handleBuyCustom = async () => {
     const amount = Number(customAmount);
-    if (!amount || amount < MIN_CUSTOM || amount > MAX_CUSTOM) {
-      toast.error(`Enter an amount between ${MIN_CUSTOM} and ${MAX_CUSTOM.toLocaleString()} credits`);
+    if (!Number.isFinite(amount) || Math.floor(amount) < 1) {
+      toast.error('Enter an amount of at least €1');
       return;
     }
 
@@ -125,7 +123,7 @@ export const CreditsPage: React.FC = () => {
 
   const customCreditsNum = Number(customAmount) || 0;
   const customPrice = Math.floor(customCreditsNum) * PRICE_PER_CREDIT;
-  const customValid = customCreditsNum >= MIN_CUSTOM && customCreditsNum <= MAX_CUSTOM;
+  const customValid = Math.floor(customCreditsNum) >= 1;
 
   const popularIndex = packages.length >= 3 ? 2 : -1;
 
@@ -266,11 +264,11 @@ export const CreditsPage: React.FC = () => {
               </label>
               <Input
                 type="number"
-                placeholder={`Min ${MIN_CUSTOM}, Max ${MAX_CUSTOM.toLocaleString()}`}
+                placeholder="Enter amount"
                 value={customAmount}
                 onChange={(e) => setCustomAmount(e.target.value)}
-                min={MIN_CUSTOM}
-                max={MAX_CUSTOM}
+                min={1}
+                step={1}
               />
             </div>
 
@@ -301,7 +299,7 @@ export const CreditsPage: React.FC = () => {
 
           {customAmount && !customValid && customCreditsNum > 0 && (
             <p className="text-sm text-red-600 mt-2">
-              Please enter an amount between €{MIN_CUSTOM} and €{MAX_CUSTOM.toLocaleString()}.
+              Please enter an amount of at least €1.
             </p>
           )}
         </Card>
