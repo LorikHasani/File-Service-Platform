@@ -16,7 +16,7 @@ import { useVehicleApi } from '@/hooks/useVehicleApi';
 import { sendNotification } from '@/lib/notifications';
 import { clsx } from 'clsx';
 import type { PriceSelection } from '@/pages/Prices';
-import { ServicePanel, ServiceRow, TrustList, euro } from '@/components/ServicePicker';
+import { ServicePanel, ServiceRow, TrustList, euro, selectedNote } from '@/components/ServicePicker';
 
 const readingTools = [
   { value: 'kess_v2', label: 'KESS V2' },
@@ -653,6 +653,8 @@ export const NewJobPage: React.FC = () => {
                     key={cat.id}
                     title={cat.name}
                     right={<span className="text-sm text-zinc-500">choose one</span>}
+                    collapseKey={cat.id}
+                    collapsedNote={selectedNote(cat.services.filter((svc) => svc.code === selectedStage).length)}
                   >
                     {cat.services.map((svc) => (
                       <ServiceRow
@@ -673,6 +675,8 @@ export const NewJobPage: React.FC = () => {
                     key={cat.id}
                     title={cat.name}
                     right={<span className="text-sm text-zinc-500">add any</span>}
+                    collapseKey={cat.id}
+                    collapsedNote={selectedNote(cat.services.filter((svc) => selectedOptions.includes(svc.code)).length)}
                   >
                     {cat.services.map((svc) => (
                       <ServiceRow

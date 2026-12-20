@@ -7,7 +7,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { priceFor } from '@/lib/pricing';
 import { ArrowRight } from 'lucide-react';
 import { clsx } from 'clsx';
-import { ServicePanel, ServiceRow, TrustList, euro } from '@/components/ServicePicker';
+import { ServicePanel, ServiceRow, TrustList, euro, selectedNote } from '@/components/ServicePicker';
 
 // Price list as a calculator: the client ticks a stage and options and sees the
 // total, whether their balance covers it, and can start the job with that
@@ -145,6 +145,8 @@ export const PricesPage: React.FC = () => {
                   key={cat.id}
                   title={`${i + 2} · ${cat.name}`}
                   right={<span className="text-sm text-zinc-500">add any</span>}
+                  collapseKey={cat.id}
+                  collapsedNote={selectedNote(cat.services.filter((s) => options.includes(s.code)).length)}
                 >
                   {cat.services.map((s) => (
                     <ServiceRow
