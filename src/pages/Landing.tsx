@@ -204,6 +204,9 @@ const navLinks = [
   ["#services", "Services"],
   ["#calculator", "Calculator"],
   ["#faq", "FAQ"],
+  // A static page (built by scripts/prerender-seo.mjs), so a plain link that
+  // loads it from the server, not a client-side route.
+  ["/blog", "Guides"],
   ["#contact", "Contact"],
 ] as const;
 
