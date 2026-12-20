@@ -371,7 +371,7 @@ export const LandingPage: React.FC = () => {
                 <br />
                 &amp; TCU tuning,
                 <br />
-                <span className="text-[#d7261e]">written by calibrators.</span>
+                <span className="text-[#d7261e]">written by professionals.</span>
               </h1>
               <p className="mt-7 text-black/75 text-[17px] leading-relaxed max-w-[34rem]">
                 Stage 1–3 remaps, DPF, EGR, AdBlue, pops &amp; bangs and gearbox
