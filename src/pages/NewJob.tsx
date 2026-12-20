@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useDropzone } from 'react-dropzone';
 import toast from 'react-hot-toast';
 import {
@@ -15,6 +15,7 @@ import { priceFor } from '@/lib/pricing';
 import { useVehicleApi } from '@/hooks/useVehicleApi';
 import { sendNotification } from '@/lib/notifications';
 import { clsx } from 'clsx';
+import type { PriceSelection } from '@/pages/Prices';
 
 const readingTools = [
   { value: 'kess_v2', label: 'KESS V2' },
@@ -127,6 +128,8 @@ const StepIndicator: React.FC<{ current: number }> = ({ current }) => {
 
 export const NewJobPage: React.FC = () => {
   const navigate = useNavigate();
+  // Coming from "Start this job" on the Prices page: start with that selection.
+  const preset = (useLocation().state as { priceSelection?: PriceSelection } | null)?.priceSelection;
   const profile = useAuthStore((s) => s.profile);
   const fetchProfile = useAuthStore((s) => s.fetchProfile);
   const { categories, loading: servicesLoading } = useServices();
@@ -139,7 +142,7 @@ export const NewJobPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Step 1
-  const [fileType, setFileType] = useState<'ecu' | 'gearbox'>('ecu');
+  const [fileType, setFileType] = useState<'ecu' | 'gearbox'>(preset?.fileType ?? 'ecu');
   const [file, setFile] = useState<File | null>(null);
 
   const handleFileTypeChange = (type: 'ecu' | 'gearbox') => {
@@ -159,8 +162,8 @@ export const NewJobPage: React.FC = () => {
   const [customMethod, setCustomMethod] = useState('');
 
   // Step 3
-  const [selectedStage, setSelectedStage] = useState('');
-  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+  const [selectedStage, setSelectedStage] = useState(preset?.stage ?? '');
+  const [selectedOptions, setSelectedOptions] = useState<string[]>(preset?.options ?? []);
   const [clientNotes, setClientNotes] = useState('');
   const [professionalDeclaration, setProfessionalDeclaration] = useState(false);
 
