@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FileUp, FolderOpen, CreditCard, LogOut,
   Menu, X, Moon, Sun, ChevronDown, Users, BarChart3, Gauge, Cpu, Tag, DollarSign,
   MessageSquare, User, Mail, Megaphone, Clock, Package, Receipt, Shield, Image,
-  Smartphone,
+  Smartphone, ArrowLeftRight,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useBusinessHours } from '@/hooks/useSupabase';
@@ -59,6 +59,12 @@ const clientNavGroups: NavGroup[] = [
     ],
   },
   {
+    title: 'Tools',
+    items: [
+      { label: 'kW to HP', href: '/kw-to-hp', icon: <ArrowLeftRight size={16} /> },
+    ],
+  },
+  {
     title: 'Account',
     items: [
       { label: 'Profile', href: '/profile', icon: <User size={16} /> },
@@ -101,6 +107,12 @@ const adminNavGroups: NavGroup[] = [
       { label: 'Audit Log', href: '/admin/audit-log', icon: <Shield size={16} /> },
     ],
   },
+  {
+    title: 'Tools',
+    items: [
+      { label: 'kW to HP', href: '/kw-to-hp', icon: <ArrowLeftRight size={16} /> },
+    ],
+  },
 ];
 
 // Tile colour behind each sidebar icon, keyed by link. Full class names so
@@ -114,6 +126,7 @@ const NAV_ICON_COLORS: Record<string, string> = {
   '/invoices': 'bg-orange-500/15 text-orange-400',
   '/profile': 'bg-blue-500/15 text-blue-400',
   '/tickets': 'bg-pink-500/15 text-pink-400',
+  '/kw-to-hp': 'bg-lime-500/15 text-lime-400',
   '/admin': 'bg-sky-500/15 text-sky-400',
   '/admin/jobs': 'bg-violet-500/15 text-violet-400',
   '/admin/tickets': 'bg-pink-500/15 text-pink-400',
@@ -453,7 +466,7 @@ export const Header: React.FC<{ onMenuClick: () => void; title?: string }> = ({ 
     <header className="sticky top-0 z-30 h-16 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
       <div className="flex items-center justify-between h-full px-4 lg:px-6">
         <div className="flex items-center gap-4">
-          <button onClick={onMenuClick} className="lg:hidden p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg">
+          <button onClick={onMenuClick} aria-label="Open menu" className="lg:hidden p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg">
             <Menu size={20} />
           </button>
           {title && <h1 className="text-xl font-semibold">{title}</h1>}

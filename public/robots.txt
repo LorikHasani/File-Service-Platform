@@ -9,6 +9,7 @@ Disallow: /prices
 Disallow: /profile
 Disallow: /tickets
 Disallow: /calculator
+Disallow: /kw-to-hp
 Disallow: /settings
 Disallow: /reset-password
 Disallow: /api/
