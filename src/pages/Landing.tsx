@@ -686,7 +686,7 @@ export const LandingPage: React.FC = () => {
           </div>
           <div className="lg:col-span-8">
             <p className="font-display text-2xl sm:text-[2rem] leading-[1.3] text-white/90 font-medium">
-              We're calibrators first. Every file that leaves here was written by
+              We're professionals first. Every file that leaves here was written by
               one of us for your exact car, and it's been on the dyno before it
               reaches your laptop.
             </p>
