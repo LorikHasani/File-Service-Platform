@@ -7,6 +7,63 @@
 
 export const posts = [
   {
+    slug: 'pops-and-bangs-tuning-explained',
+    title: 'Pops and Bangs Tuning Explained: How It Works, Risks and the Law',
+    description:
+      'How pops and bangs (crackle maps) work, what they do to the catalytic converter, turbo and exhaust, the legal and noise limits, and how to set them up sensibly.',
+    date: '2026-12-20',
+    readMinutes: 6,
+    body: `
+<p>Pops and bangs, also called a <strong>crackle map</strong>, <strong>burble tune</strong> or <strong>overrun map</strong>, make the exhaust crackle and pop when the driver lifts off the throttle. Some performance cars do it from the factory; on many others it is added with an ECU calibration. It is one of the most requested options in tuning, and also one of the most misunderstood, so here is how it really works and what to think about before adding it.</p>
+
+<h2>How pops and bangs work</h2>
+<p>On a standard car, when you lift off the throttle the ECU usually cuts fuel completely. This is called <strong>overrun fuel cut</strong>: it saves fuel and keeps the exhaust quiet.</p>
+<p>A pops and bangs calibration changes what happens on overrun:</p>
+<ul>
+  <li><strong>Fuel is kept on</strong> for a short time after the throttle closes, instead of being cut.</li>
+  <li><strong>Ignition timing is retarded heavily</strong>, so the fuel is still burning when the exhaust valve opens.</li>
+  <li>The burning mixture reaches the hot exhaust manifold and pipes, where it ignites and makes the <strong>crackle and pop</strong> sound.</li>
+</ul>
+<p>The tuner controls how loud and how long the effect is through a few settings: the rpm range where it is active, how long it lasts after lift-off, how much the timing is retarded, and in which driving modes or gears it works.</p>
+
+<h2>Mild or aggressive: you can choose</h2>
+<p>Pops and bangs are not one fixed setting. Typical options are:</p>
+<ul>
+  <li><strong>Mild burble</strong>: a soft crackle on lift-off, similar to many factory sport cars.</li>
+  <li><strong>Aggressive</strong>: louder and longer pops over a wider rpm range.</li>
+  <li><strong>Mode-dependent</strong>: active only in sport mode, or only when the exhaust flap is open, and quiet in normal driving.</li>
+  <li><strong>Limited rpm and gears</strong>: for example only above 2,500 rpm and not in first gear, to avoid pops when crawling through town.</li>
+</ul>
+<p>For a daily-driven car, a mild setting limited to sport mode is usually the best balance: the sound is there when the driver wants it, and the car stays civilised the rest of the time.</p>
+
+<h2>What it does to the hardware</h2>
+<p>Burning fuel in the exhaust adds heat and stress where the factory did not plan for it. Before adding a crackle map, it is important to be honest with the customer about these points:</p>
+<ul>
+  <li><strong>Catalytic converter</strong>: this is the part most at risk. Unburnt fuel and very high exhaust temperatures can overheat the catalyst and damage its core over time. The more aggressive the setting, the higher the risk.</li>
+  <li><strong>Turbocharger</strong>: on turbo engines, combustion in the exhaust raises the temperature at the turbine and puts extra load on it.</li>
+  <li><strong>Exhaust valves and manifold</strong>: frequent, hot pops add thermal stress to the valves, manifold and gaskets.</li>
+  <li><strong>Exhaust system</strong>: aggressive maps can damage silencers and flaps, and in the worst case cause a backfire strong enough to crack parts.</li>
+  <li><strong>Fuel consumption</strong>: keeping fuel on during overrun uses a little more fuel than a standard fuel cut.</li>
+</ul>
+<p>Mild, mode-limited settings keep these effects small. Very aggressive settings, used all the time, are where the problems start.</p>
+
+<h2>Is it legal?</h2>
+<p>The rules depend on the country, but in many places pops and bangs are a problem on public roads:</p>
+<ul>
+  <li><strong>Noise limits</strong>: many countries have strict limits on vehicle noise, and police can stop and fine drivers of cars that are too loud.</li>
+  <li><strong>Type approval and roadworthiness tests</strong>: changes to engine software that affect noise or emissions can mean the car no longer matches its approval, which can cause problems at inspection.</li>
+  <li><strong>Insurance</strong>: like any remap, a crackle map is a modification that should be declared to the insurer.</li>
+</ul>
+<p>Customers should check the rules where they drive. For cars used mainly on the road, a mild, mode-limited setting is far less likely to cause trouble than a loud map that is always on.</p>
+
+<h2>Which cars can have pops and bangs?</h2>
+<p>Most modern petrol engines with a tunable ECU can have overrun pops added; turbocharged petrol engines usually give the most noticeable effect. Diesel engines do not produce the same effect, because of how diesel combustion works. The result also depends on the exhaust: a standard exhaust with silencers gives a softer burble than a sports exhaust.</p>
+
+<h2>Ordering pops and bangs from ChipTuneFiles</h2>
+<p>At ChipTuneFiles, pops and bangs can be added on their own or together with a Stage 1 or Stage 2 file. In the job form, select <strong>Pops &amp; Bangs</strong> and use the <strong>Comments</strong> box to tell us how you want it: mild or aggressive, which driving mode, any rpm limits, and the exhaust hardware on the car, so the calibration fits it. Most files are back in under 15 minutes during working hours, and if the sound is not what you expected, revisions are free.</p>
+`,
+  },
+  {
     slug: 'stage-1-vs-stage-2-vs-stage-3-tuning',
     title: 'Stage 1 vs Stage 2 vs Stage 3 Tuning: What Is the Difference?',
     description:
