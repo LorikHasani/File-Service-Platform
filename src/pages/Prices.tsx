@@ -95,36 +95,40 @@ export const PricesPage: React.FC = () => {
         ) : (
           <div className="grid lg:grid-cols-[1fr_340px] gap-5 items-start">
             <div className="space-y-5 min-w-0">
-              {/* 1 · Tuning stage */}
-              <ServicePanel
-                title="1 · Tuning stage"
-                right={
-                  hasGearbox && (
-                    <div className="inline-flex rounded-lg bg-zinc-100 dark:bg-zinc-800 p-0.5" role="tablist">
-                      {(['ecu', 'gearbox'] as const).map((t) => (
-                        <button
-                          key={t}
-                          role="tab"
-                          aria-selected={fileType === t}
-                          onClick={() => switchType(t)}
-                          className={clsx(
-                            'px-3.5 py-1.5 text-sm rounded-md transition-colors',
-                            fileType === t
-                              ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-medium'
-                              : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
-                          )}
-                        >
-                          {t === 'ecu' ? 'Engine' : 'Gearbox'}
-                        </button>
-                      ))}
-                    </div>
-                  )
-                }
-              >
-                {stageServices.length === 0 ? (
-                  <p className="px-5 py-6 text-sm text-zinc-500">No stages for this file type.</p>
-                ) : (
-                  stageServices.map((s) => (
+              {/* Engine / Gearbox switch, above the boxes like the file-type
+                  choice in the New Job form. */}
+              {hasGearbox && (
+                <div className="inline-flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1" role="tablist" aria-label="File type">
+                  {(['ecu', 'gearbox'] as const).map((t) => (
+                    <button
+                      key={t}
+                      role="tab"
+                      aria-selected={fileType === t}
+                      onClick={() => switchType(t)}
+                      className={clsx(
+                        'px-4 py-2 text-sm rounded-lg transition-colors',
+                        fileType === t
+                          ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-medium'
+                          : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+                      )}
+                    >
+                      {t === 'ecu' ? 'Engine (ECU)' : 'Gearbox (TCU)'}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Same boxes as New Job step 3: one per category, stages pick
+                  one, options add any, each can be minimised. */}
+              {stageCategories.filter((cat) => cat.services.length > 0).map((cat) => (
+                <ServicePanel
+                  key={cat.id}
+                  title={cat.name}
+                  right={<span className="text-sm text-zinc-500">choose one</span>}
+                  collapseKey={cat.id}
+                  collapsedNote={selectedNote(cat.services.filter((s) => s.code === stage).length)}
+                >
+                  {cat.services.map((s) => (
                     <ServiceRow
                       key={s.id}
                       kind="radio"
@@ -134,16 +138,14 @@ export const PricesPage: React.FC = () => {
                       description={s.description}
                       price={euro(priceFor(s, toolType))}
                     />
-                  ))
-                )}
-              </ServicePanel>
+                  ))}
+                </ServicePanel>
+              ))}
 
-              {/* Options: one box per category, so e.g. Emissions and
-                  Special Features are clearly apart. */}
-              {optionCategories.map((cat, i) => (
+              {optionCategories.map((cat) => (
                 <ServicePanel
                   key={cat.id}
-                  title={`${i + 2} · ${cat.name}`}
+                  title={cat.name}
                   right={<span className="text-sm text-zinc-500">add any</span>}
                   collapseKey={cat.id}
                   collapsedNote={selectedNote(cat.services.filter((s) => options.includes(s.code)).length)}
