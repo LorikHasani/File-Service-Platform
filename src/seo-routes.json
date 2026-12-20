@@ -2,8 +2,8 @@
   "siteUrl": "https://chiptunefiles.com",
   "pages": {
     "/": {
-      "title": "ChipTuneFiles — ECU Tuning Files | Stage 1-3, DPF & EGR Off",
-      "description": "Professional ECU remapping files for workshops and tuners. Stage 1, Stage 2 & Stage 3 chip tuning, DPF off, EGR off, AdBlue off, Pop & Bang. Files delivered in under 15 minutes."
+      "title": "ChipTuneFiles — ECU & TCU Tuning Files | Stage 1-3, DPF, EGR",
+      "description": "Professional ECU & TCU tuning files for workshops and tuners. Stage 1, Stage 2 & Stage 3, DSG/gearbox tuning, DPF off, EGR off, AdBlue off, Pops & Bangs. Files delivered in under 15 minutes."
     },
     "/login": {
       "title": "Login — ChipTuneFiles File Portal",
