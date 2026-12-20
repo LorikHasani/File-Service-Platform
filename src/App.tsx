@@ -1,49 +1,50 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from '@/stores/authStore';
 import { Spinner } from '@/components/ui';
+import seoRoutes from './seo-routes.json';
 
 // Client Pages
-import { LoginPage } from '@/pages/Login';
-import { RegisterPage } from '@/pages/Register';
-import { ForgotPasswordPage } from '@/pages/ForgotPassword';
-import { ResetPasswordPage } from '@/pages/ResetPassword';
-import { DashboardPage } from '@/pages/Dashboard';
-import { NewJobPage } from '@/pages/NewJob';
-import { JobsListPage } from '@/pages/JobsList';
-import { JobDetailPage } from '@/pages/JobDetail';
-import { CreditsPage } from '@/pages/Credits';
-import { InvoicesPage } from '@/pages/Invoices';
-import { PerformanceCalculatorPage } from '@/pages/PerformanceCalculator';
+const LoginPage = lazy(() => import('@/pages/Login').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('@/pages/Register').then((m) => ({ default: m.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPassword').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('@/pages/ResetPassword').then((m) => ({ default: m.ResetPasswordPage })));
+const DashboardPage = lazy(() => import('@/pages/Dashboard').then((m) => ({ default: m.DashboardPage })));
+const NewJobPage = lazy(() => import('@/pages/NewJob').then((m) => ({ default: m.NewJobPage })));
+const JobsListPage = lazy(() => import('@/pages/JobsList').then((m) => ({ default: m.JobsListPage })));
+const JobDetailPage = lazy(() => import('@/pages/JobDetail').then((m) => ({ default: m.JobDetailPage })));
+const CreditsPage = lazy(() => import('@/pages/Credits').then((m) => ({ default: m.CreditsPage })));
+const InvoicesPage = lazy(() => import('@/pages/Invoices').then((m) => ({ default: m.InvoicesPage })));
+const PerformanceCalculatorPage = lazy(() => import('@/pages/PerformanceCalculator').then((m) => ({ default: m.PerformanceCalculatorPage })));
 import { LandingPage } from '@/pages/Landing';
-import { PricesPage } from '@/pages/Prices';
-import { TermsPage } from '@/pages/legal/Terms';
-import { PrivacyPage } from '@/pages/legal/Privacy';
-import { RefundPolicyPage } from '@/pages/legal/RefundPolicy';
+const PricesPage = lazy(() => import('@/pages/Prices').then((m) => ({ default: m.PricesPage })));
+const TermsPage = lazy(() => import('@/pages/legal/Terms').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('@/pages/legal/Privacy').then((m) => ({ default: m.PrivacyPage })));
+const RefundPolicyPage = lazy(() => import('@/pages/legal/RefundPolicy').then((m) => ({ default: m.RefundPolicyPage })));
 
 // Client Pages (continued)
-import { ProfilePage } from '@/pages/Profile';
-import { TicketsPage } from '@/pages/Tickets';
-import { TicketDetailPage } from '@/pages/TicketDetail';
+const ProfilePage = lazy(() => import('@/pages/Profile').then((m) => ({ default: m.ProfilePage })));
+const TicketsPage = lazy(() => import('@/pages/Tickets').then((m) => ({ default: m.TicketsPage })));
+const TicketDetailPage = lazy(() => import('@/pages/TicketDetail').then((m) => ({ default: m.TicketDetailPage })));
 
 // Admin Pages
-import { AdminDashboardPage } from '@/pages/admin/AdminDashboard';
-import { AdminJobsPage } from '@/pages/admin/AdminJobs';
-import { AdminJobDetailPage } from '@/pages/admin/AdminJobDetail';
-import { AdminUsersPage } from '@/pages/admin/AdminUsers';
-import { AdminUserDetailPage } from '@/pages/admin/AdminUserDetail';
-import { AdminStatsPage } from '@/pages/admin/AdminStats';
-import { AdminServicesPage } from '@/pages/admin/AdminServices';
-import { AdminTicketsPage } from '@/pages/admin/AdminTickets';
-import { AdminTicketDetailPage } from '@/pages/admin/AdminTicketDetail';
-import { AdminEmailsPage } from '@/pages/admin/AdminEmails';
-import { AdminNewsPage } from '@/pages/admin/AdminNews';
-import { AdminBannersPage } from '@/pages/admin/AdminBanners';
-import { AdminSchedulePage } from '@/pages/admin/AdminSchedule';
-import { AdminPackagesPage } from '@/pages/admin/AdminPackages';
-import { AdminTransactionsPage } from '@/pages/admin/AdminTransactions';
-import { AdminAuditLogPage } from '@/pages/admin/AdminAuditLog';
+const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboardPage })));
+const AdminJobsPage = lazy(() => import('@/pages/admin/AdminJobs').then((m) => ({ default: m.AdminJobsPage })));
+const AdminJobDetailPage = lazy(() => import('@/pages/admin/AdminJobDetail').then((m) => ({ default: m.AdminJobDetailPage })));
+const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsers').then((m) => ({ default: m.AdminUsersPage })));
+const AdminUserDetailPage = lazy(() => import('@/pages/admin/AdminUserDetail').then((m) => ({ default: m.AdminUserDetailPage })));
+const AdminStatsPage = lazy(() => import('@/pages/admin/AdminStats').then((m) => ({ default: m.AdminStatsPage })));
+const AdminServicesPage = lazy(() => import('@/pages/admin/AdminServices').then((m) => ({ default: m.AdminServicesPage })));
+const AdminTicketsPage = lazy(() => import('@/pages/admin/AdminTickets').then((m) => ({ default: m.AdminTicketsPage })));
+const AdminTicketDetailPage = lazy(() => import('@/pages/admin/AdminTicketDetail').then((m) => ({ default: m.AdminTicketDetailPage })));
+const AdminEmailsPage = lazy(() => import('@/pages/admin/AdminEmails').then((m) => ({ default: m.AdminEmailsPage })));
+const AdminNewsPage = lazy(() => import('@/pages/admin/AdminNews').then((m) => ({ default: m.AdminNewsPage })));
+const AdminBannersPage = lazy(() => import('@/pages/admin/AdminBanners').then((m) => ({ default: m.AdminBannersPage })));
+const AdminSchedulePage = lazy(() => import('@/pages/admin/AdminSchedule').then((m) => ({ default: m.AdminSchedulePage })));
+const AdminPackagesPage = lazy(() => import('@/pages/admin/AdminPackages').then((m) => ({ default: m.AdminPackagesPage })));
+const AdminTransactionsPage = lazy(() => import('@/pages/admin/AdminTransactions').then((m) => ({ default: m.AdminTransactionsPage })));
+const AdminAuditLogPage = lazy(() => import('@/pages/admin/AdminAuditLog').then((m) => ({ default: m.AdminAuditLogPage })));
 
 // Protected Route
 // CRITICAL: Use boolean selectors (!!user, not user) so this component
@@ -142,72 +143,53 @@ const PublicRoute: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-// Per-route SEO for the public pages. A Vite SPA serves one index.html, so
-// without this every route shows the same <title> in Google. Private app
-// routes fall through to a generic title (they're noindexed via robots.txt).
+// Per-route SEO for the public pages. src/seo-routes.json is the one source:
+// scripts/prerender-seo.mjs writes the same tags into a static HTML file per
+// page at build time (so crawlers and link previews see them without running
+// JS), and this keeps them right during client-side navigation. Every other
+// path (the app behind login, and unknown URLs that fall through to the
+// landing page) is marked noindex so it can't show up as a duplicate.
 // ---------------------------------------------------------------------------
-const SITE_URL = 'https://chiptunefiles.com';
+const SITE_URL = seoRoutes.siteUrl;
+const SEO_BY_PATH: Record<string, { title: string; description: string }> = seoRoutes.pages;
+const DEFAULT_SEO = SEO_BY_PATH['/'];
 
-const SEO_BY_PATH: Record<string, { title: string; description: string }> = {
-  '/': {
-    title: 'ChipTuneFiles — Professional ECU Tuning File Service | Stage 1-3, DPF, EGR Off',
-    description:
-      'Professional ECU remapping files for workshops and tuners. Stage 1, Stage 2 & Stage 3 chip tuning, DPF off, EGR off, AdBlue off, Pop & Bang. Files delivered in 15-60 minutes.',
-  },
-  '/login': {
-    title: 'Login — ChipTuneFiles File Portal',
-    description: 'Sign in to the ChipTuneFiles portal to upload ECU files, track tuning jobs and download your remapped files.',
-  },
-  '/register': {
-    title: 'Create Free Account — ChipTuneFiles ECU File Service',
-    description: 'Register free at ChipTuneFiles and order professional ECU tuning files: Stage 1-3 remaps, DPF/EGR/AdBlue solutions and more. No subscription.',
-  },
-  '/forgot-password': {
-    title: 'Reset Password — ChipTuneFiles',
-    description: 'Reset your ChipTuneFiles account password.',
-  },
-  '/terms': {
-    title: 'Terms of Service — ChipTuneFiles',
-    description: 'Terms of service for the ChipTuneFiles ECU tuning file platform.',
-  },
-  '/privacy': {
-    title: 'Privacy Policy — ChipTuneFiles',
-    description: 'How ChipTuneFiles handles your data and protects your privacy.',
-  },
-  '/refund-policy': {
-    title: 'Refund Policy — ChipTuneFiles',
-    description: 'Refund and revision policy for ECU tuning files bought at ChipTuneFiles.',
-  },
-};
+function setMeta(selector: string, attr: string, value: string) {
+  document.querySelector(selector)?.setAttribute(attr, value);
+}
 
 const RouteSEO: React.FC = () => {
   const { pathname } = useLocation();
 
   useEffect(() => {
     const meta = SEO_BY_PATH[pathname];
-    document.title = meta?.title || 'ChipTuneFiles — File Portal';
+    const url = pathname === '/' ? `${SITE_URL}/` : `${SITE_URL}${pathname}`;
 
-    if (meta) {
-      document
-        .querySelector('meta[name="description"]')
-        ?.setAttribute('content', meta.description);
-      document
-        .querySelector('link[rel="canonical"]')
-        ?.setAttribute('href', pathname === '/' ? `${SITE_URL}/` : `${SITE_URL}${pathname}`);
-      document
-        .querySelector('meta[property="og:title"]')
-        ?.setAttribute('content', meta.title);
-      document
-        .querySelector('meta[property="og:description"]')
-        ?.setAttribute('content', meta.description);
-      document
-        .querySelector('meta[property="og:url"]')
-        ?.setAttribute('content', pathname === '/' ? `${SITE_URL}/` : `${SITE_URL}${pathname}`);
-    }
+    document.title = meta?.title || 'ChipTuneFiles — File Portal';
+    setMeta('meta[name="robots"]', 'content', meta
+      ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+      : 'noindex, follow');
+
+    const { title, description } = meta || DEFAULT_SEO;
+    setMeta('meta[name="description"]', 'content', description);
+    setMeta('link[rel="canonical"]', 'href', meta ? url : `${SITE_URL}/`);
+    setMeta('meta[property="og:url"]', 'content', meta ? url : `${SITE_URL}/`);
+    setMeta('meta[property="og:title"]', 'content', title);
+    setMeta('meta[property="og:description"]', 'content', description);
+    setMeta('meta[name="twitter:title"]', 'content', title);
+    setMeta('meta[name="twitter:description"]', 'content', description);
   }, [pathname]);
 
   return null;
 };
+
+// Shown while a page's code is downloaded (every page but the landing page is
+// split into its own chunk, so visitors don't download the whole app).
+const PageLoader: React.FC = () => (
+  <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-zinc-950">
+    <Spinner size="lg" />
+  </div>
+);
 
 // Placeholder for pages not yet built
 const Placeholder: React.FC<{ title: string }> = ({ title }) => (
@@ -235,6 +217,7 @@ const App: React.FC = () => {
   return (
     <BrowserRouter>
       <RouteSEO />
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* Landing Page — always accessible */}
         <Route path="/" element={<LandingPage />} />
@@ -293,6 +276,7 @@ const App: React.FC = () => {
         {/* Catch-all */}
         <Route path="*" element={<LandingPage />} />
       </Routes>
+      </Suspense>
 
       <Toaster
         position="top-right"

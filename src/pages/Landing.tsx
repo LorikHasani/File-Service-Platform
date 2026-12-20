@@ -237,6 +237,9 @@ const Tag: React.FC<{ children: React.ReactNode; dark?: boolean }> = ({ children
 
 // Pexels clip (free license): a Subaru WRX STI night run down a city street.
 const HERO_VIDEO = "/videos/hero-night-run.mp4";
+// First frame of the video: shown at once while the 3.5 MB video loads, so
+// the hero paints fast (Largest Contentful Paint, a Google ranking signal).
+const HERO_POSTER = "/videos/hero-poster.jpg";
 
 export const LandingPage: React.FC = () => {
   const welcomeCredit = useWelcomeCredit();
@@ -335,6 +338,7 @@ export const LandingPage: React.FC = () => {
             ref={videoRef}
             className="absolute inset-0 w-full h-full object-cover"
             src={HERO_VIDEO}
+            poster={HERO_POSTER}
             autoPlay
             muted
             loop
