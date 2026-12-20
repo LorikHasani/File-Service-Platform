@@ -5,8 +5,9 @@ import { Card, Spinner } from '@/components/ui';
 import { useServices } from '@/hooks/useSupabase';
 import { useAuthStore } from '@/stores/authStore';
 import { priceFor } from '@/lib/pricing';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { clsx } from 'clsx';
+import { ServicePanel, ServiceRow, TrustList, euro } from '@/components/ServicePicker';
 
 // Price list as a calculator: the client ticks a stage and options and sees the
 // total, whether their balance covers it, and can start the job with that
@@ -17,8 +18,6 @@ export interface PriceSelection {
   stage: string;
   options: string[];
 }
-
-const euro = (n: number) => `€${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
 export const PricesPage: React.FC = () => {
   const navigate = useNavigate();
@@ -97,7 +96,7 @@ export const PricesPage: React.FC = () => {
           <div className="grid lg:grid-cols-[1fr_340px] gap-5 items-start">
             <div className="space-y-5 min-w-0">
               {/* 1 · Tuning stage */}
-              <Panel
+              <ServicePanel
                 title="1 · Tuning stage"
                 right={
                   hasGearbox && (
@@ -126,46 +125,40 @@ export const PricesPage: React.FC = () => {
                   <p className="px-5 py-6 text-sm text-zinc-500">No stages for this file type.</p>
                 ) : (
                   stageServices.map((s) => (
-                    <Row
+                    <ServiceRow
                       key={s.id}
+                      kind="radio"
                       selected={stage === s.code}
                       onClick={() => setStage(stage === s.code ? '' : s.code)}
-                      control={<Radio on={stage === s.code} />}
                       name={s.name}
                       description={s.description}
                       price={euro(priceFor(s, toolType))}
-                      role="radio"
                     />
                   ))
                 )}
-              </Panel>
+              </ServicePanel>
 
-              {/* 2 · Options */}
-              {optionCategories.length > 0 && (
-                <Panel title="2 · Options" right={<span className="text-sm text-zinc-500">add as many as you need</span>}>
-                  {optionCategories.map((cat) => (
-                    <div key={cat.id}>
-                      {optionCategories.length > 1 && (
-                        <div className="px-5 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 border-t border-zinc-100 dark:border-zinc-800 first:border-t-0">
-                          {cat.name}
-                        </div>
-                      )}
-                      {cat.services.map((s) => (
-                        <Row
-                          key={s.id}
-                          selected={options.includes(s.code)}
-                          onClick={() => toggleOption(s.code)}
-                          control={<Box on={options.includes(s.code)} />}
-                          name={s.name}
-                          description={s.description}
-                          price={`+${euro(priceFor(s, toolType))}`}
-                          role="checkbox"
-                        />
-                      ))}
-                    </div>
+              {/* Options: one box per category, so e.g. Emissions and
+                  Special Features are clearly apart. */}
+              {optionCategories.map((cat, i) => (
+                <ServicePanel
+                  key={cat.id}
+                  title={`${i + 2} · ${cat.name}`}
+                  right={<span className="text-sm text-zinc-500">add any</span>}
+                >
+                  {cat.services.map((s) => (
+                    <ServiceRow
+                      key={s.id}
+                      kind="checkbox"
+                      selected={options.includes(s.code)}
+                      onClick={() => toggleOption(s.code)}
+                      name={s.name}
+                      description={s.description}
+                      price={`+${euro(priceFor(s, toolType))}`}
+                    />
                   ))}
-                </Panel>
-              )}
+                </ServicePanel>
+              ))}
             </div>
 
             {/* Estimate */}
@@ -210,13 +203,9 @@ export const PricesPage: React.FC = () => {
                 {lines.length > 0 ? 'Start this job' : 'Upload a file'} <ArrowRight size={18} />
               </button>
 
-              <ul className="mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
-                {['Back in under 15 minutes', 'Free revisions', 'Refund to balance if not possible'].map((t) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <Check size={15} className="text-red-600 shrink-0" /> {t}
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                <TrustList />
+              </div>
               <p className="mt-4 text-xs text-zinc-400">
                 Prices in €. Shown for your tool type ({toolType === 'slave' ? 'slave' : 'master'}).
               </p>
@@ -227,61 +216,3 @@ export const PricesPage: React.FC = () => {
     </Layout>
   );
 };
-
-const Panel: React.FC<{ title: string; right?: React.ReactNode; children: React.ReactNode }> = ({ title, right, children }) => (
-  <section className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
-    <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
-      <h2 className="font-semibold text-zinc-900 dark:text-white">{title}</h2>
-      {right}
-    </div>
-    {children}
-  </section>
-);
-
-const Row: React.FC<{
-  selected: boolean;
-  onClick: () => void;
-  control: React.ReactNode;
-  name: string;
-  description: string | null;
-  price: string;
-  role: 'radio' | 'checkbox';
-}> = ({ selected, onClick, control, name, description, price, role }) => (
-  <button
-    type="button"
-    role={role}
-    aria-checked={selected}
-    onClick={onClick}
-    className={clsx(
-      'w-full flex items-center gap-4 px-5 py-3.5 text-left border-t border-zinc-100 dark:border-zinc-800 first:border-t-0 transition-colors',
-      selected ? 'bg-red-50 dark:bg-red-900/15' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
-    )}
-  >
-    {control}
-    <span className="flex-1 min-w-0">
-      <span className="block font-semibold text-zinc-900 dark:text-white">{name}</span>
-      {description && <span className="block text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">{description}</span>}
-    </span>
-    <span className="font-bold text-zinc-900 dark:text-white whitespace-nowrap">{price}</span>
-  </button>
-);
-
-const Radio: React.FC<{ on: boolean }> = ({ on }) => (
-  <span
-    className={clsx(
-      'w-[18px] h-[18px] rounded-full shrink-0 border-2 transition-all',
-      on ? 'border-[6px] border-red-600' : 'border-zinc-300 dark:border-zinc-600'
-    )}
-  />
-);
-
-const Box: React.FC<{ on: boolean }> = ({ on }) => (
-  <span
-    className={clsx(
-      'w-[18px] h-[18px] rounded-[5px] shrink-0 border-2 flex items-center justify-center transition-colors',
-      on ? 'bg-red-600 border-red-600 text-white' : 'border-zinc-300 dark:border-zinc-600'
-    )}
-  >
-    {on && <Check size={12} strokeWidth={3} />}
-  </span>
-);

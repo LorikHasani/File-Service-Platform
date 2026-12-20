@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDropzone } from 'react-dropzone';
 import toast from 'react-hot-toast';
 import {
@@ -16,6 +16,7 @@ import { useVehicleApi } from '@/hooks/useVehicleApi';
 import { sendNotification } from '@/lib/notifications';
 import { clsx } from 'clsx';
 import type { PriceSelection } from '@/pages/Prices';
+import { ServicePanel, ServiceRow, TrustList, euro } from '@/components/ServicePicker';
 
 const readingTools = [
   { value: 'kess_v2', label: 'KESS V2' },
@@ -207,6 +208,11 @@ export const NewJobPage: React.FC = () => {
     }
     return total;
   }, [selectedStage, selectedOptions, allStageServices, allOptionServices, clientToolType]);
+
+  const selectedLines = [
+    ...allStageServices.filter((x) => x.code === selectedStage),
+    ...allOptionServices.filter((x) => selectedOptions.includes(x.code)),
+  ].map((x) => ({ code: x.code, name: x.name, price: priceFor(x, clientToolType) }));
 
   const creditBalance = profile?.credit_balance ?? 0;
   const hasEnoughBalance = creditBalance >= totalPrice;
@@ -640,73 +646,46 @@ export const NewJobPage: React.FC = () => {
               <div className="flex justify-center py-12"><Spinner /></div>
             ) : (
               <>
-                {/* Tuning Stages — single select */}
+                {/* Same price-list design as the Prices page: one box per
+                    category, stages pick one, options add any. */}
                 {stageCategories.map((cat) => (
-                  <div key={cat.id}>
-                    <h3 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
-                      <span className="w-4 h-4 rounded-full bg-green-500 flex items-center justify-center text-[10px] text-white font-bold">+</span>
-                      {cat.name}
-                      <span className="text-zinc-400 dark:text-zinc-600">(choose one)</span>
-                    </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
-                      {cat.services.map((svc) => {
-                        const sel = selectedStage === svc.code;
-                        return (
-                          <button
-                            key={svc.code} type="button"
-                            onClick={() => setSelectedStage(sel ? '' : svc.code)}
-                            className={clsx(
-                              'flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center',
-                              sel ? 'border-green-500 bg-green-50 dark:bg-green-500/10' : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 hover:border-zinc-300 dark:hover:border-zinc-600'
-                            )}
-                          >
-                            <Settings size={18} className={sel ? 'text-green-500 dark:text-green-400' : 'text-zinc-400 dark:text-zinc-500'} />
-                            <span className="text-xs font-medium leading-tight text-zinc-700 dark:text-zinc-300">{svc.name}</span>
-                            <span className={clsx('text-xs font-bold', sel ? 'text-green-600 dark:text-green-400' : 'text-blue-500 dark:text-blue-400')}>
-                              +€{priceFor(svc, clientToolType)}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <ServicePanel
+                    key={cat.id}
+                    title={cat.name}
+                    right={<span className="text-sm text-zinc-500">choose one</span>}
+                  >
+                    {cat.services.map((svc) => (
+                      <ServiceRow
+                        key={svc.code}
+                        kind="radio"
+                        selected={selectedStage === svc.code}
+                        onClick={() => setSelectedStage(selectedStage === svc.code ? '' : svc.code)}
+                        name={svc.name}
+                        description={svc.description}
+                        price={euro(priceFor(svc, clientToolType))}
+                      />
+                    ))}
+                  </ServicePanel>
                 ))}
 
-                {/* Additional Options — multi select */}
-                {optionCategories.map((cat) => (
-                  <div key={cat.id}>
-                    <h3 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
-                      <span className="w-4 h-4 rounded-full bg-green-500 flex items-center justify-center text-[10px] text-white font-bold">+</span>
-                      {cat.name}
-                      <span className="text-zinc-400 dark:text-zinc-600">({cat.services.length} available)</span>
-                    </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
-                      {cat.services.map((svc) => {
-                        const sel = selectedOptions.includes(svc.code);
-                        return (
-                          <button
-                            key={svc.code} type="button"
-                            onClick={() => toggleOption(svc.code)}
-                            className={clsx(
-                              'relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center',
-                              sel ? 'border-green-500 bg-green-50 dark:bg-green-500/10' : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 hover:border-zinc-300 dark:hover:border-zinc-600'
-                            )}
-                          >
-                            <Settings size={18} className={sel ? 'text-green-500 dark:text-green-400' : 'text-zinc-400 dark:text-zinc-500'} />
-                            <span className="text-xs font-medium leading-tight text-zinc-700 dark:text-zinc-300">{svc.name}</span>
-                            <span className={clsx('text-xs font-bold', sel ? 'text-green-600 dark:text-green-400' : 'text-blue-500 dark:text-blue-400')}>
-                              +€{priceFor(svc, clientToolType)}
-                            </span>
-                            {svc.description && (
-                              <div className="absolute top-2 right-2">
-                                <Info size={12} className="text-zinc-400 dark:text-zinc-600 hover:text-zinc-600 dark:hover:text-zinc-400 cursor-help" />
-                              </div>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                {optionCategories.filter((cat) => cat.services.length > 0).map((cat) => (
+                  <ServicePanel
+                    key={cat.id}
+                    title={cat.name}
+                    right={<span className="text-sm text-zinc-500">add any</span>}
+                  >
+                    {cat.services.map((svc) => (
+                      <ServiceRow
+                        key={svc.code}
+                        kind="checkbox"
+                        selected={selectedOptions.includes(svc.code)}
+                        onClick={() => toggleOption(svc.code)}
+                        name={svc.name}
+                        description={svc.description}
+                        price={`+${euro(priceFor(svc, clientToolType))}`}
+                      />
+                    ))}
+                  </ServicePanel>
                 ))}
 
                 {filteredCategories.length === 0 && (
@@ -744,21 +723,38 @@ export const NewJobPage: React.FC = () => {
               </label>
             </div>
 
-            {/* Summary */}
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 space-y-3">
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">Selected services</span>
-                <span className="font-semibold text-zinc-900 dark:text-white">{(selectedStage ? 1 : 0) + selectedOptions.length}</span>
+            {/* Estimate */}
+            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+              <h3 className="font-semibold text-zinc-900 dark:text-white">Your order</h3>
+              {selectedLines.length === 0 ? (
+                <p className="mt-3 text-sm text-zinc-500">Pick a stage or an option above.</p>
+              ) : (
+                <div className="mt-3">
+                  {selectedLines.map((l) => (
+                    <div key={l.code} className="flex justify-between gap-3 py-1.5 text-sm text-zinc-600 dark:text-zinc-300">
+                      <span>{l.name}</span>
+                      <span>{euro(l.price)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="mt-3 pt-3 border-t border-zinc-200 dark:border-zinc-800 flex justify-between items-baseline">
+                <span className="text-lg font-bold text-zinc-900 dark:text-white">Total</span>
+                <span className="text-2xl font-extrabold text-zinc-900 dark:text-white">{euro(totalPrice)}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">Total cost</span>
-                <span className="text-xl font-bold text-blue-500 dark:text-blue-400">€{totalPrice}</span>
+              {hasEnoughBalance ? (
+                <div className="mt-3 rounded-lg bg-green-50 dark:bg-green-900/20 px-3 py-2 text-sm text-green-700 dark:text-green-400">
+                  Your balance: {euro(creditBalance)}{totalPrice > 0 ? ' — enough for this job ✓' : ''}
+                </div>
+              ) : (
+                <div className="mt-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
+                  Your balance: {euro(creditBalance)} — you need {euro(totalPrice - creditBalance)} more.{' '}
+                  <Link to="/credits" className="font-semibold underline">Top up</Link>
+                </div>
+              )}
+              <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                <TrustList />
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-zinc-500 dark:text-zinc-400">Your balance</span>
-                <span className={hasEnoughBalance ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}>€{creditBalance}</span>
-              </div>
-              {!hasEnoughBalance && <p className="text-xs text-red-500 dark:text-red-400">Insufficient balance. Please top up.</p>}
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-zinc-200 dark:border-zinc-800">
