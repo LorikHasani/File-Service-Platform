@@ -10,6 +10,7 @@ Disallow: /profile
 Disallow: /tickets
 Disallow: /calculator
 Disallow: /kw-to-hp
+Disallow: /fault-codes
 Disallow: /settings
 Disallow: /reset-password
 Disallow: /api/

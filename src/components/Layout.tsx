@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FileUp, FolderOpen, CreditCard, LogOut,
   Menu, X, Moon, Sun, ChevronDown, Users, BarChart3, Gauge, Cpu, Tag, DollarSign,
   MessageSquare, User, Mail, Megaphone, Clock, Package, Receipt, Shield, Image,
-  Smartphone, ArrowLeftRight,
+  Smartphone, ArrowLeftRight, ScanSearch,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useBusinessHours } from '@/hooks/useSupabase';
@@ -62,6 +62,7 @@ const clientNavGroups: NavGroup[] = [
     title: 'Tools',
     items: [
       { label: 'kW to HP', href: '/kw-to-hp', icon: <ArrowLeftRight size={16} /> },
+      { label: 'Fault Codes', href: '/fault-codes', icon: <ScanSearch size={16} /> },
     ],
   },
   {
@@ -111,6 +112,7 @@ const adminNavGroups: NavGroup[] = [
     title: 'Tools',
     items: [
       { label: 'kW to HP', href: '/kw-to-hp', icon: <ArrowLeftRight size={16} /> },
+      { label: 'Fault Codes', href: '/fault-codes', icon: <ScanSearch size={16} /> },
     ],
   },
 ];
@@ -127,6 +129,7 @@ const NAV_ICON_COLORS: Record<string, string> = {
   '/profile': 'bg-blue-500/15 text-blue-400',
   '/tickets': 'bg-pink-500/15 text-pink-400',
   '/kw-to-hp': 'bg-lime-500/15 text-lime-400',
+  '/fault-codes': 'bg-rose-500/15 text-rose-400',
   '/admin': 'bg-sky-500/15 text-sky-400',
   '/admin/jobs': 'bg-violet-500/15 text-violet-400',
   '/admin/tickets': 'bg-pink-500/15 text-pink-400',

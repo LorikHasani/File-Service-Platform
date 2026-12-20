@@ -19,6 +19,7 @@ const InvoicesPage = lazy(() => import('@/pages/Invoices').then((m) => ({ defaul
 const PerformanceCalculatorPage = lazy(() => import('@/pages/PerformanceCalculator').then((m) => ({ default: m.PerformanceCalculatorPage })));
 import { LandingPage } from '@/pages/Landing';
 const KwToHpPage = lazy(() => import('@/pages/KwToHp').then((m) => ({ default: m.KwToHpPage })));
+const FaultCodesPage = lazy(() => import('@/pages/FaultCodes').then((m) => ({ default: m.FaultCodesPage })));
 const PricesPage = lazy(() => import('@/pages/Prices').then((m) => ({ default: m.PricesPage })));
 const TermsPage = lazy(() => import('@/pages/legal/Terms').then((m) => ({ default: m.TermsPage })));
 const PrivacyPage = lazy(() => import('@/pages/legal/Privacy').then((m) => ({ default: m.PrivacyPage })));
@@ -257,6 +258,7 @@ const App: React.FC = () => {
         {/* Tools for clients and admins */}
         <Route element={<ProtectedRoute />}>
           <Route path="/kw-to-hp" element={<KwToHpPage />} />
+          <Route path="/fault-codes" element={<FaultCodesPage />} />
         </Route>
 
         {/* Admin Routes */}
