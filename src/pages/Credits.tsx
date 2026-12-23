@@ -168,13 +168,70 @@ export const CreditsPage: React.FC = () => {
         </Card>
       </div>
 
+      {/* Section: Custom Amount */}
+      <div className="mb-10">
+        <div className="flex items-center gap-2 mb-4">
+          <Edit3 className="w-5 h-5 text-red-600" />
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">Custom Amount</h2>
+        </div>
+        <p className="text-zinc-500 mb-6">Need a specific amount? Enter how much you'd like to add </p>
+
+        <Card>
+          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4">
+            <div className="flex-1 w-full sm:max-w-xs">
+              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                Amount (€)
+              </label>
+              <Input
+                type="number"
+                placeholder="Enter amount"
+                value={customAmount}
+                onChange={(e) => setCustomAmount(e.target.value)}
+                min={1}
+                step={1}
+              />
+            </div>
+
+            <div className="flex items-center gap-4">
+              {customAmount && customValid && (
+                <div className="text-right">
+                  <p className="text-sm text-zinc-500">Total price</p>
+                  <p className="text-2xl font-bold text-zinc-900 dark:text-white">€{customPrice.toFixed(2)}</p>
+                </div>
+              )}
+
+              <Button
+                variant="primary"
+                onClick={handleBuyCustom}
+                disabled={!customValid || !!buyingId || buyingCustom}
+              >
+                {buyingCustom ? (
+                  <span className="flex items-center gap-2">
+                    <Spinner size="sm" />
+                    Redirecting...
+                  </span>
+                ) : (
+                  `Buy for €${customValid ? Math.floor(customCreditsNum) : ''}`
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {customAmount && !customValid && customCreditsNum > 0 && (
+            <p className="text-sm text-red-600 mt-2">
+              Please enter an amount of at least €1.
+            </p>
+          )}
+        </Card>
+      </div>
+
       {/* Section: Packages */}
       <div className="mb-10">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles className="w-5 h-5 text-red-600" />
-          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">Top Up Balance</h2>
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">Packages</h2>
         </div>
-        <p className="text-zinc-500 mb-6">Choose a package to add funds to your balance.</p>
+        <p className="text-zinc-500 mb-6">Or choose a package to add funds to your balance.</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {packages.map((pkg, index) => {
@@ -246,63 +303,6 @@ export const CreditsPage: React.FC = () => {
             );
           })}
         </div>
-      </div>
-
-      {/* Section: Custom Amount */}
-      <div className="mb-10">
-        <div className="flex items-center gap-2 mb-4">
-          <Edit3 className="w-5 h-5 text-red-600" />
-          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">Custom Amount</h2>
-        </div>
-        <p className="text-zinc-500 mb-6">Need a specific amount? Enter how much you'd like to add </p>
-
-        <Card>
-          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4">
-            <div className="flex-1 w-full sm:max-w-xs">
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                Amount (€)
-              </label>
-              <Input
-                type="number"
-                placeholder="Enter amount"
-                value={customAmount}
-                onChange={(e) => setCustomAmount(e.target.value)}
-                min={1}
-                step={1}
-              />
-            </div>
-
-            <div className="flex items-center gap-4">
-              {customAmount && customValid && (
-                <div className="text-right">
-                  <p className="text-sm text-zinc-500">Total price</p>
-                  <p className="text-2xl font-bold text-zinc-900 dark:text-white">€{customPrice.toFixed(2)}</p>
-                </div>
-              )}
-
-              <Button
-                variant="primary"
-                onClick={handleBuyCustom}
-                disabled={!customValid || !!buyingId || buyingCustom}
-              >
-                {buyingCustom ? (
-                  <span className="flex items-center gap-2">
-                    <Spinner size="sm" />
-                    Redirecting...
-                  </span>
-                ) : (
-                  `Buy for €${customValid ? Math.floor(customCreditsNum) : ''}`
-                )}
-              </Button>
-            </div>
-          </div>
-
-          {customAmount && !customValid && customCreditsNum > 0 && (
-            <p className="text-sm text-red-600 mt-2">
-              Please enter an amount of at least €1.
-            </p>
-          )}
-        </Card>
       </div>
 
       {/* Section: Transaction History */}
